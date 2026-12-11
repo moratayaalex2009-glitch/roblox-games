@@ -73,13 +73,17 @@ end
 local Remotes = {}
 
 function Remotes.event(name: EventName): RemoteEvent
-	local remote = if IS_SERVER then getFolder():FindFirstChild(name) else getFolder():WaitForChild(name)
+	local remote = if IS_SERVER
+		then getFolder():FindFirstChild(name)
+		else getFolder():WaitForChild(name)
 	assert(remote and remote:IsA("RemoteEvent"), `missing RemoteEvent {name}`)
 	return remote
 end
 
 function Remotes.func(name: FunctionName): RemoteFunction
-	local remote = if IS_SERVER then getFolder():FindFirstChild(name) else getFolder():WaitForChild(name)
+	local remote = if IS_SERVER
+		then getFolder():FindFirstChild(name)
+		else getFolder():WaitForChild(name)
 	assert(remote and remote:IsA("RemoteFunction"), `missing RemoteFunction {name}`)
 	return remote
 end

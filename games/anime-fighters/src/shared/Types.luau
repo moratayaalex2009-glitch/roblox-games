@@ -62,28 +62,60 @@ export type SummonResult = {
 
 export type BattlePhase = "Waves" | "Boss" | "Cleared" | "Failed" | "Ended"
 
+export type EnemyRole = "Wave" | "Elite" | "MiniBoss" | "Boss"
+
+export type AbilityId =
+	"Rush"
+	| "Split"
+	| "Copy"
+	| "ToadStomp"
+	| "Charge"
+	| "FireWall"
+	| "HealOnce"
+	| "Ranged"
+	| "HealAllies"
+	| "Rage"
+	| "DodgeStance"
+
+-- Timed effects an enemy ability puts on the fight, shown as HUD chips.
+export type EffectId = "Stunned" | "Burned" | "Copied" | "Vulnerable" | "Dodge" | "Rage"
+export type Effect = { id: EffectId, endsAt: number } -- endsAt 0 = until the enemy dies
+
+export type BattleRewards = { coins: number, gems: number, material: string?, materialCount: number }
+
 -- Server -> client: sent when the battle state changes (not every tick).
 export type BattleState = {
 	sessionId: number,
 	world: number,
 	phase: BattlePhase,
-	wave: number, -- 1..wavesPerWorld (boss phase keeps the last wave number)
-	enemyIndex: number, -- 1..enemiesPerWave within the wave, 1 for the boss
+	wave: number, -- 1..AnimeConfig.Battle.waves (wave 10 = boss)
+	enemyId: string, -- for picking a model: Assets/Enemies/<enemyId>
 	enemyName: string,
+	enemyRole: EnemyRole,
+	enemyAbility: AbilityId?,
+	enemySerial: number, -- changes whenever a new enemy steps up
 	enemyHp: number,
 	enemyMaxHp: number,
-	bossEndsAt: number?, -- workspace:GetServerTimeNow() deadline during Boss phase
+	enemiesLeft: number, -- alive enemies in this wave, including the current one
+	effects: { Effect },
+	bossEndsAt: number?, -- workspace:GetServerTimeNow() deadline during the boss wave
 	auto: boolean,
 	ultimateReadyAt: number, -- server time this player's Ultimate is ready
 	hostUserId: number,
 	partyUserIds: { number },
-	rewards: { coins: number, gems: number, material: string?, materialCount: number }?,
+	rewards: BattleRewards?,
+	event: string?, -- one-off ability callout, e.g. "Moon Demon healed!"
 }
 
+-- Hit flags (bitmask) in BattleHit.hits.
+export type HitFlag = number -- 1 = crit, 2 = ultimate, 4 = miss
+
 -- Server -> client (unreliable): one damage tick. Compact array per hit:
--- { userId, damage, isCrit (1/0), isUltimate (1/0) }, plus the enemy's HP after.
+-- { userId, damage, flags }, plus the enemy's HP after the tick so a dropped
+-- packet self-corrects.
 export type BattleHit = {
 	sessionId: number,
+	enemySerial: number,
 	enemyHp: number,
 	hits: { { number } },
 }

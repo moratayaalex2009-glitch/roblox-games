@@ -21,7 +21,14 @@ local HudController = {}
 
 type Pill = { root: Frame, value: TextLabel }
 
-local function makePill(parent: Instance, name: string, iconColor: Color3, iconText: string, order: number, aspect: number): Pill
+local function makePill(
+	parent: Instance,
+	name: string,
+	iconColor: Color3,
+	iconText: string,
+	order: number,
+	aspect: number
+): Pill
 	local block = Components.block(parent, {
 		name = name,
 		size = UDim2.fromScale(0.32, 1),
@@ -66,14 +73,23 @@ local function floatText(gui: ScreenGui, from: Frame, text: string)
 		name = "Floater",
 		text = text,
 		size = UDim2.fromScale(0.12, 0.05),
-		position = UDim2.new(0, from.AbsolutePosition.X + from.AbsoluteSize.X, 0, from.AbsolutePosition.Y + from.AbsoluteSize.Y),
+		position = UDim2.new(
+			0,
+			from.AbsolutePosition.X + from.AbsoluteSize.X,
+			0,
+			from.AbsolutePosition.Y + from.AbsoluteSize.Y
+		),
 		color = Colors.Coin,
 		outlined = true,
 	})
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	local goal = label.Position + UDim2.fromScale(0, 0.06)
 	TweenService:Create(label, Theme.Tween.Count, { Position = goal }):Play()
-	local fade = TweenService:Create(label, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.3), { TextTransparency = 1 })
+	local fade = TweenService:Create(
+		label,
+		TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.3),
+		{ TextTransparency = 1 }
+	)
 	fade:Play()
 	fade.Completed:Once(function()
 		label:Destroy()
@@ -107,10 +123,30 @@ function HudController.start()
 	Components.list(menu, Enum.FillDirection.Vertical, 0.03)
 
 	local entries: { { text: string, action: () -> () } } = {
-		{ text = "Shop", action = function() Panels.toggle("Shop") end },
-		{ text = "Pets", action = function() Panels.toggle("Pets") end },
-		{ text = "Quests", action = function() Toast.show("Daily quests are coming soon!") end },
-		{ text = "Worlds", action = function() Panels.toggle("Worlds") end },
+		{
+			text = "Shop",
+			action = function()
+				Panels.toggle("Shop")
+			end,
+		},
+		{
+			text = "Pets",
+			action = function()
+				Panels.toggle("Pets")
+			end,
+		},
+		{
+			text = "Quests",
+			action = function()
+				Toast.show("Daily quests are coming soon!")
+			end,
+		},
+		{
+			text = "Worlds",
+			action = function()
+				Panels.toggle("Worlds")
+			end,
+		},
 	}
 	for i, entry in entries do
 		local button = Components.button(menu, {

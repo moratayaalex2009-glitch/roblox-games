@@ -64,12 +64,14 @@ end
 
 -- Scale pop for rewards and presses (needs no layout changes thanks to UIScale).
 function Components.pop(target: GuiObject, amount: number?)
-	local scale = target:FindFirstChildOfClass("UIScale")
-	if not scale then
+	local scale: UIScale
+	local existing = target:FindFirstChildOfClass("UIScale")
+	if existing then
+		scale = existing
+	else
 		scale = Instance.new("UIScale")
 		scale.Parent = target
 	end
-	assert(scale)
 	scale.Scale = amount or 1.12
 	TweenService:Create(scale, Theme.Tween.Pop, { Scale = 1 }):Play()
 end
@@ -82,7 +84,9 @@ function Components.screenGui(name: string, displayOrder: number, fullScreen: bo
 	gui.DisplayOrder = displayOrder
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.IgnoreGuiInset = fullScreen == true
-	gui.ScreenInsets = if fullScreen then Enum.ScreenInsets.None else Enum.ScreenInsets.CoreUISafeInsets
+	gui.ScreenInsets = if fullScreen
+		then Enum.ScreenInsets.None
+		else Enum.ScreenInsets.CoreUISafeInsets
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return gui
 end
@@ -234,7 +238,13 @@ function Components.button(parent: Instance, props: ButtonProps): Button
 	local downPosition = UDim2.fromScale(0, Theme.ShadowDrop)
 
 	local function press(down: boolean)
-		TweenService:Create(face, Theme.Tween.Press, { Position = if down then downPosition else upPosition }):Play()
+		TweenService
+			:Create(
+				face,
+				Theme.Tween.Press,
+				{ Position = if down then downPosition else upPosition }
+			)
+			:Play()
 	end
 	face.MouseButton1Down:Connect(function()
 		if enabled then
@@ -364,7 +374,8 @@ function Components.panel(gui: ScreenGui, title: string, aspect: number?): Panel
 			tween:Cancel()
 		end
 		local move = TweenService:Create(root, Theme.Tween.Pop, { Position = goalPosition })
-		local fade = TweenService:Create(root, Theme.Tween.Fade, { GroupTransparency = goalTransparency })
+		local fade =
+			TweenService:Create(root, Theme.Tween.Fade, { GroupTransparency = goalTransparency })
 		tweens = { move, fade }
 		move:Play()
 		fade:Play()
@@ -435,7 +446,12 @@ end
 -- Grid whose cells keep `cellAspect` (width / height) and fill `columns` across.
 -- Cell sizes come from the scroller's AbsoluteSize, so it scales on every screen
 -- without the AutomaticCanvasSize feedback loop that Scale cells cause.
-function Components.grid(scroller: ScrollingFrame, columns: number, cellAspect: number, gap: number): UIGridLayout
+function Components.grid(
+	scroller: ScrollingFrame,
+	columns: number,
+	cellAspect: number,
+	gap: number
+): UIGridLayout
 	local layout = Instance.new("UIGridLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = scroller
@@ -478,8 +494,11 @@ function Components.bar(parent: Instance, props: BlockProps & { fill: Color3 }):
 		root = block.root,
 		set = function(fraction: number, text: string)
 			label.Text = text
-			TweenService:Create(fill, Theme.Tween.Fast, { Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1) })
-				:Play()
+			TweenService:Create(
+				fill,
+				Theme.Tween.Fast,
+				{ Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1) }
+			):Play()
 		end,
 	}
 end

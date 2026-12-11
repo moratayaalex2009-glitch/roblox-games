@@ -27,9 +27,45 @@ local LOCK_STALE_SECONDS = AUTOSAVE_SECONDS * 3 -- a crashed server's lock self-
 local LOAD_ATTEMPTS = 6
 local SAVE_ATTEMPTS = 4
 local REPLICATE_SECONDS = 0.1
-local SERVER_ID = if game.JobId ~= "" then game.JobId else "studio-" .. HttpService:GenerateGUID(false)
+local SERVER_ID = if game.JobId ~= ""
+	then game.JobId
+	else "studio-" .. HttpService:GenerateGUID(false)
 
-local store = DataStoreService:GetDataStore(STORE_NAME)
+-- In an unpublished Studio place DataStores are unavailable; fall back to an
+-- in-memory store there so the game is still playable (nothing persists).
+local function memoryStore(): any
+	local values: { [string]: any } = {}
+	return {
+		UpdateAsync = function(_self: any, key: string, transform: (any) -> any): any
+			local result = transform(values[key])
+			if result ~= nil then
+				values[key] = HttpService:JSONDecode(HttpService:JSONEncode(result))
+			end
+			return values[key]
+		end,
+		GetAsync = function(_self: any, key: string): any
+			return values[key]
+		end,
+	}
+end
+
+-- `any` because the Studio fallback is not a real DataStore; only UpdateAsync/GetAsync are used.
+local store: any
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(STORE_NAME)
+	end)
+	if ok then
+		store = result
+	elseif RunService:IsStudio() then
+		warn(
+			`[DataService] DataStores unavailable ({result}); using in-memory data, nothing will save`
+		)
+		store = memoryStore()
+	else
+		error(result)
+	end
+end
 
 type Session = {
 	profile: Profile,
@@ -39,6 +75,8 @@ type Session = {
 local sessions: { [Player]: Session } = {}
 local dirtyFull: { [Player]: boolean } = {}
 local dirtyCurrency: { [Player]: boolean } = {}
+local releasingUserIds: { [number]: boolean } = {} -- same-server rejoin waits for these
+local activeReleases = 0 -- final saves in flight; BindToClose waits for these
 local loadedCallbacks: { (Player, Profile) -> () } = {}
 local handled: { [Player]: boolean } = {} -- guards double PlayerAdded handling at startup
 
@@ -131,7 +169,8 @@ local function loadProfile(player: Player): Profile?
 					lockedElsewhere = true
 					return nil -- abort the write
 				end
-				local data = if typeof(stored) == "table" and typeof(stored.data) == "table"
+				local data = if typeof(stored) == "table"
+						and typeof(stored.data) == "table"
 					then migrate(stored.data)
 					else newProfile()
 				local profile = reconcile(data)
@@ -156,14 +195,24 @@ local function loadProfile(player: Player): Profile?
 end
 
 -- Write the profile. With release = true the lock is cleared too.
+-- An autosave (release = false) for a session that has since been released is
+-- dropped, so a late autosave can't re-lock a profile after the final save.
 -- Returns false if the write failed or another server owns the lock.
-local function writeProfile(userId: number, profile: Profile, release: boolean): boolean
+local function writeProfile(
+	userId: number,
+	profile: Profile,
+	release: boolean,
+	session: Session?
+): boolean
 	local key = keyFor(userId)
 	for attempt = 1, SAVE_ATTEMPTS do
 		local lostLock = false
 		local ok, err = pcall(function()
 			store:UpdateAsync(key, function(stored: any): any
 				lostLock = false
+				if not release and session and session.released then
+					return nil
+				end
 				local lock = if typeof(stored) == "table" then stored.lock else nil
 				if typeof(lock) == "table" and lock.jobId ~= SERVER_ID then
 					lostLock = true
@@ -195,7 +244,11 @@ local function release(player: Player)
 		return
 	end
 	session.released = true
+	activeReleases += 1
+	releasingUserIds[player.UserId] = true
 	writeProfile(player.UserId, session.profile, true)
+	releasingUserIds[player.UserId] = nil
+	activeReleases -= 1
 	sessions[player] = nil
 	dirtyFull[player] = nil
 	dirtyCurrency[player] = nil
@@ -205,12 +258,17 @@ local function autosaveLoop(player: Player, session: Session)
 	-- stagger so a full server does not save on the same tick
 	task.wait((player.UserId % AUTOSAVE_SECONDS) + math.random() * 5)
 	while not session.released and player.Parent == Players do
-		if not writeProfile(player.UserId, session.profile, false) then
+		if not writeProfile(player.UserId, session.profile, false, session) then
 			-- only kick when the lock really moved; plain outages just retry next round
 			local okRead, stored = pcall(function()
 				return store:GetAsync(keyFor(player.UserId))
 			end)
-			if okRead and typeof(stored) == "table" and typeof(stored.lock) == "table" and stored.lock.jobId ~= SERVER_ID then
+			if
+				okRead
+				and typeof(stored) == "table"
+				and typeof(stored.lock) == "table"
+				and stored.lock.jobId ~= SERVER_ID
+			then
 				session.released = true
 				sessions[player] = nil
 				player:Kick("Your data was opened in another server. Please rejoin.")
@@ -226,6 +284,11 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	handled[player] = true
+	-- Rejoined this same server before the last session's final save landed:
+	-- wait for it, or we would load stale data under our own lock.
+	while releasingUserIds[player.UserId] and player.Parent == Players do
+		task.wait(0.5)
+	end
 	local profile = loadProfile(player)
 	if not profile then
 		if player.Parent == Players then
@@ -240,6 +303,11 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	sessions[player] = session
+	-- Studio-only test shortcut: Workspace attribute DevStartCoins tops up coins.
+	local devCoins = workspace:GetAttribute("DevStartCoins")
+	if RunService:IsStudio() and typeof(devCoins) == "number" and devCoins == devCoins then
+		profile.coins = math.max(profile.coins, math.clamp(devCoins, 0, 1e15))
+	end
 	for _, callback in loadedCallbacks do
 		task.spawn(callback, player, profile)
 	end
@@ -304,16 +372,13 @@ function DataService.init()
 	end
 
 	game:BindToClose(function()
-		local pending = 0
+		-- release() bumps activeReleases before its first yield, so after this
+		-- loop the counter covers these saves and any PlayerRemoving saves too.
 		for player in sessions do
-			pending += 1
-			task.spawn(function()
-				release(player)
-				pending -= 1
-			end)
+			task.spawn(release, player)
 		end
 		local deadline = os.clock() + (if RunService:IsStudio() then 3 else 25)
-		while pending > 0 and os.clock() < deadline do
+		while activeReleases > 0 and os.clock() < deadline do
 			task.wait(0.1)
 		end
 	end)

@@ -14,7 +14,8 @@ local StateController = require(script.Parent.StateController)
 
 local Colors = Theme.Colors
 
-local RARITY_RANK = { Common = 1, Uncommon = 2, Rare = 3, Epic = 4, Legendary = 5, Secret = 6 }
+local RARITY_RANK: { [string]: number } =
+	{ Common = 1, Uncommon = 2, Rare = 3, Epic = 4, Legendary = 5, Secret = 6 }
 
 type Card = {
 	egg: GameConfig.EggDef,
@@ -26,17 +27,17 @@ type Card = {
 local EggShopController = {}
 
 local function oddsLine(egg: GameConfig.EggDef): string
-	local entries = {}
+	local entries: { { rarity: string, weight: number } } = {}
 	for petId, weight in egg.odds do
 		local pet = GameConfig.Pets[petId]
 		if pet then
-			table.insert(entries, { rarity = pet.rarity, weight = weight })
+			table.insert(entries, { rarity = pet.rarity :: string, weight = weight })
 		end
 	end
 	table.sort(entries, function(a, b)
 		return RARITY_RANK[a.rarity] > RARITY_RANK[b.rarity]
 	end)
-	local parts = {}
+	local parts: { string } = {}
 	for i = 1, math.min(3, #entries) do
 		table.insert(parts, `{entries[i].rarity} {Format.percent(entries[i].weight)}`)
 	end
@@ -44,11 +45,11 @@ local function oddsLine(egg: GameConfig.EggDef): string
 end
 
 local function sortedEggs(): { GameConfig.EggDef }
-	local list = {}
+	local list: { GameConfig.EggDef } = {}
 	for _, egg in GameConfig.Eggs do
 		table.insert(list, egg)
 	end
-	table.sort(list, function(a, b)
+	table.sort(list, function(a: GameConfig.EggDef, b: GameConfig.EggDef): boolean
 		if a.world ~= b.world then
 			return a.world < b.world
 		end
@@ -58,7 +59,10 @@ local function sortedEggs(): { GameConfig.EggDef }
 end
 
 local function makeCard(parent: Instance, egg: GameConfig.EggDef, order: number): Card
-	local block = Components.block(parent, { name = egg.id, size = UDim2.fromScale(1, 1), layoutOrder = order })
+	local block = Components.block(
+		parent,
+		{ name = egg.id, size = UDim2.fromScale(1, 1), layoutOrder = order }
+	)
 	local face = block.face
 
 	local icon = Instance.new("Frame")
@@ -189,7 +193,10 @@ function EggShopController.start()
 			card.x3.setEnabled(unlocked and state.coins >= card.egg.price * 3)
 		end
 		local pity = GameConfig.Pity
-		epicBar.set(state.pity.sinceEpic / pity.epicAfter, `Epic in {pity.epicAfter - state.pity.sinceEpic}`)
+		epicBar.set(
+			state.pity.sinceEpic / pity.epicAfter,
+			`Epic in {pity.epicAfter - state.pity.sinceEpic}`
+		)
 		legendaryBar.set(
 			state.pity.sinceLegendary / pity.legendaryAfter,
 			`Legendary in {pity.legendaryAfter - state.pity.sinceLegendary}`

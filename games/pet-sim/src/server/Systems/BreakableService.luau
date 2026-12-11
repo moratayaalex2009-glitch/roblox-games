@@ -61,7 +61,9 @@ local function attach(instance: Instance)
 	end
 	local world = Guard.int(instance:GetAttribute("World"), 1, #GameConfig.Worlds)
 	if not world then
-		warn(`[BreakableService] {instance:GetFullName()} needs a World attribute (1-{#GameConfig.Worlds})`)
+		warn(
+			`[BreakableService] {instance:GetFullName()} needs a World attribute (1-{#GameConfig.Worlds})`
+		)
 		return
 	end
 	local rawScale = instance:GetAttribute("HealthScale")
@@ -160,7 +162,8 @@ local function tick()
 			targets[player] = nil
 			continue
 		end
-		local damage = math.min(breakable.hp, math.max(Constants.MinDamage, PetService.teamPower(profile)))
+		local damage =
+			math.min(breakable.hp, math.max(Constants.MinDamage, PetService.teamPower(profile)))
 		breakable.hp -= damage
 		breakable.damageBy[player] = (breakable.damageBy[player] or 0) + damage
 		breakable.instance:SetAttribute("HP", breakable.hp)

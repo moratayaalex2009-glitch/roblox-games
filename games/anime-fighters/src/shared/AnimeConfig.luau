@@ -1,7 +1,7 @@
 --!strict
--- AnimeConfig: every world, fighter, banner, boss and grind number in one place.
--- The server reads this to roll summons, check unlocks, run battles and pay
--- rewards. The client reads it only to SHOW info (names, odds, prices).
+-- AnimeConfig: every world, fighter, enemy, banner, boss and grind number in
+-- one place. The server reads this to roll summons, check unlocks, run battles
+-- and pay rewards. The client reads it only to SHOW info (names, odds, prices).
 -- This file is replicated, so it is public: never put secrets here, and never
 -- trust a client's copy of any number.
 --
@@ -12,6 +12,8 @@ local Types = require(script.Parent.Types)
 
 type Rarity = Types.Rarity
 type Pity = Types.Pity
+type EnemyRole = Types.EnemyRole
+type AbilityId = Types.AbilityId
 
 export type FighterDef = {
 	id: string,
@@ -34,10 +36,18 @@ export type BannerDef = {
 	odds: { OddsEntry }, -- ordered, weights in percent
 }
 
-export type BossDef = {
+-- One enemy type. Worlds 1, 3 and 5 list hand-made enemies (corrupted versions
+-- of their own fighters); worlds 2 and 4 use generic scaling enemies for now.
+export type EnemyDef = {
+	id: string,
 	name: string,
+	role: EnemyRole,
 	hp: number,
-	timeSeconds: number,
+	ability: AbilityId?,
+}
+
+export type BossRewards = {
+	timeSeconds: number, -- boss wave timer
 	gems: number,
 	coins: number, -- before the rebirth coin multiplier
 	materialChance: number, -- 0..1
@@ -50,10 +60,23 @@ export type WorldDef = {
 	unlockCost: number, -- coins
 	powerNeeded: number, -- team power gate
 	material: { id: string, name: string }, -- awakening material dropped by this world's boss
-	coinBase: number, -- coins per wave-enemy before scaling
-	waveBaseHp: number, -- HP of a wave-1 enemy
-	enemyNames: { string },
-	boss: BossDef,
+	coinBase: number, -- wave coins per enemy slot before scaling
+	-- Hand-made enemies (one Wave, one Elite, one MiniBoss, one Boss). When nil,
+	-- the world uses generic enemies: `genericNames` with `genericBaseHp` scaling.
+	enemies: { EnemyDef }?,
+	genericNames: { string }?,
+	genericBaseHp: number?,
+	boss: EnemyDef, -- the wave-10 boss
+	rewards: BossRewards,
+}
+
+-- One enemy in a wave, as the server spawns it.
+export type EnemySpawn = {
+	id: string,
+	name: string,
+	role: EnemyRole,
+	hp: number,
+	ability: AbilityId?,
 }
 
 local AnimeConfig = {}
@@ -73,6 +96,37 @@ AnimeConfig.RarityMultiplier = table.freeze({
 local WORLD_BASE_POWER = { 1, 8, 60, 450, 3_500 }
 
 --------------------------------------------------------------------------------
+-- Enemy abilities. All run on the server (BattleService). There is no team HP:
+-- abilities act on the team's damage output (stun, burn, miss, resist) or on
+-- the enemies themselves (split, heal). Numbers here; logic in BattleService.
+--------------------------------------------------------------------------------
+
+AnimeConfig.Abilities = table.freeze({
+	-- Wave enemies come in groups of 5 instead of 3.
+	Rush = table.freeze({ groupSize = 5, text = "Rushes in groups of 5" }),
+	-- Below 50% HP, a clone with the same HP joins the wave (once).
+	Split = table.freeze({ threshold = 0.5, text = "Splits in two below half HP" }),
+	-- Every 10s, copies your strongest fighter: that fighter deals no damage for 3s.
+	Copy = table.freeze({ interval = 10, duration = 3, text = "Copies your strongest fighter's attack" }),
+	-- Every 20s, knocks the team back: no normal hits for 1.5s.
+	ToadStomp = table.freeze({ interval = 20, duration = 1.5, text = "Toad Stomp knocks your team back" }),
+	-- Every 10s, charges (team stunned 1s), then takes 2x damage for 3s.
+	Charge = table.freeze({ interval = 10, windup = 1, duration = 3, multiplier = 2, text = "Charges, then takes 2x damage" }),
+	-- Every 15s, a fire wall burns the team: half damage for 5s.
+	FireWall = table.freeze({ interval = 15, duration = 5, multiplier = 0.5, text = "Fire wall burns your team" }),
+	-- Once, at 50% HP, heals 10% of max HP.
+	HealOnce = table.freeze({ threshold = 0.5, fraction = 0.1, text = "Heals 10% once at half HP" }),
+	-- Fights from range: normal hits deal 80% (Ultimates hit in full).
+	Ranged = table.freeze({ multiplier = 0.8, text = "Ranged: normal hits deal 80%" }),
+	-- Every 8s while alive, heals every OTHER enemy in the wave 5% of their max HP.
+	HealAllies = table.freeze({ interval = 8, fraction = 0.05, text = "Heals nearby enemies" }),
+	-- Below 30% HP its power doubles: your hits deal half.
+	Rage = table.freeze({ threshold = 0.3, multiplier = 0.5, text = "2x power below 30% HP" }),
+	-- Every 25s, Dodge Stance for 5s: 30% of hits miss (Ultimates never miss).
+	DodgeStance = table.freeze({ interval = 25, duration = 5, missChance = 0.3, text = "Dodge Stance: 30% misses" }),
+})
+
+--------------------------------------------------------------------------------
 -- Worlds
 --------------------------------------------------------------------------------
 
@@ -84,9 +138,13 @@ AnimeConfig.Worlds = table.freeze({
 		powerNeeded = 0,
 		material = { id = "LeafScroll", name = "Leaf Scroll" },
 		coinBase = 10,
-		waveBaseHp = 15,
-		enemyNames = { "Rogue Genin", "Masked Bandit", "Puppet Thug" },
-		boss = { name = "Fox Shade", hp = 20_000, timeSeconds = 90, gems = 10, coins = 1_000, materialChance = 0.35, materialAmount = 1 },
+		enemies = {
+			{ id = "RogueGenin", name = "Rogue Genin", role = "Wave", hp = 50, ability = "Rush" },
+			{ id = "ShadowTwinClone", name = "Shadow Twin Clone", role = "Elite", hp = 400, ability = "Split" },
+			{ id = "CorruptedCopySensei", name = "Corrupted Copy Sensei", role = "MiniBoss", hp = 3_000, ability = "Copy" },
+		},
+		boss = { id = "CorruptedToadSage", name = "Corrupted Toad Sage", role = "Boss", hp = 25_000, ability = "ToadStomp" },
+		rewards = { timeSeconds = 120, gems = 10, coins = 5_000, materialChance = 0.05, materialAmount = 1 },
 	},
 	{
 		index = 2,
@@ -95,9 +153,10 @@ AnimeConfig.Worlds = table.freeze({
 		powerNeeded = 150,
 		material = { id = "SeaPearl", name = "Sea Pearl" },
 		coinBase = 120,
-		waveBaseHp = 750,
-		enemyNames = { "Marine Grunt", "Bounty Hunter", "Sea Brute" },
-		boss = { name = "Admiral Frostbeard", hp = 170_000, timeSeconds = 105, gems = 15, coins = 12_000, materialChance = 0.35, materialAmount = 1 },
+		genericNames = { "Marine Grunt", "Bounty Hunter", "Sea Brute" },
+		genericBaseHp = 750,
+		boss = { id = "AdmiralFrostbeard", name = "Admiral Frostbeard", role = "Boss", hp = 220_000 },
+		rewards = { timeSeconds = 120, gems = 15, coins = 15_000, materialChance = 0.03, materialAmount = 1 },
 	},
 	{
 		index = 3,
@@ -106,9 +165,13 @@ AnimeConfig.Worlds = table.freeze({
 		powerNeeded = 2_000,
 		material = { id = "MoonShard", name = "Moon Shard" },
 		coinBase = 1_500,
-		waveBaseHp = 10_000,
-		enemyNames = { "Lesser Demon", "Spider Demon", "Drum Demon" },
-		boss = { name = "Moon Demon", hp = 2_000_000, timeSeconds = 120, gems = 25, coins = 150_000, materialChance = 0.35, materialAmount = 1 },
+		enemies = {
+			{ id = "LostRecruit", name = "Lost Recruit", role = "Wave", hp = 25_000 },
+			{ id = "BoarMaskBrute", name = "Boar Mask Brute", role = "Elite", hp = 150_000, ability = "Charge" },
+			{ id = "CorruptedFlamePillar", name = "Corrupted Flame Pillar", role = "MiniBoss", hp = 600_000, ability = "FireWall" },
+		},
+		boss = { id = "MoonDemon", name = "Moon Demon", role = "Boss", hp = 2_000_000, ability = "HealOnce" },
+		rewards = { timeSeconds = 120, gems = 25, coins = 40_000, materialChance = 0.02, materialAmount = 1 },
 	},
 	{
 		index = 4,
@@ -117,20 +180,25 @@ AnimeConfig.Worlds = table.freeze({
 		powerNeeded = 25_000,
 		material = { id = "SpiritRibbon", name = "Spirit Ribbon" },
 		coinBase = 18_000,
-		waveBaseHp = 125_000,
-		enemyNames = { "Lost Hollow", "Curse Wisp", "Masked Hollow" },
-		boss = { name = "Hollow King", hp = 25_000_000, timeSeconds = 150, gems = 35, coins = 1_800_000, materialChance = 0.35, materialAmount = 1 },
+		genericNames = { "Lost Hollow", "Curse Wisp", "Masked Hollow" },
+		genericBaseHp = 125_000,
+		boss = { id = "HollowKing", name = "Hollow King", role = "Boss", hp = 35_000_000 },
+		rewards = { timeSeconds = 150, gems = 50, coins = 1_400_000, materialChance = 0.015, materialAmount = 1 },
 	},
 	{
 		index = 5,
 		name = "Saiyan Planet",
 		unlockCost = 100_000_000,
 		powerNeeded = 300_000,
-		material = { id = "KiCrystal", name = "Ki Crystal" },
+		material = { id = "SaiyanCore", name = "Saiyan Core" },
 		coinBase = 250_000,
-		waveBaseHp = 1_500_000,
-		enemyNames = { "Sprout Minion", "Armored Soldier", "Elite Guard" },
-		boss = { name = "Tyrant Emperor", hp = 300_000_000, timeSeconds = 180, gems = 50, coins = 25_000_000, materialChance = 0.35, materialAmount = 1 },
+		enemies = {
+			{ id = "RogueMonk", name = "Rogue Monk", role = "Wave", hp = 4_000_000, ability = "Ranged" },
+			{ id = "CorruptedGreenSage", name = "Corrupted Green Sage", role = "Elite", hp = 25_000_000, ability = "HealAllies" },
+			{ id = "SpikyPrince", name = "Spiky Prince", role = "MiniBoss", hp = 120_000_000, ability = "Rage" },
+		},
+		boss = { id = "CorruptedSilverInstinct", name = "Corrupted Silver Instinct", role = "Boss", hp = 600_000_000, ability = "DodgeStance" },
+		rewards = { timeSeconds = 180, gems = 100, coins = 50_000_000, materialChance = 0.01, materialAmount = 1 },
 	},
 } :: { WorldDef })
 
@@ -188,6 +256,11 @@ end
 
 AnimeConfig.StarterFighterId = "GeninKid"
 
+local function rarityRank(rarity: Rarity): number
+	return table.find(AnimeConfig.RarityOrder, rarity) :: number
+end
+AnimeConfig.rarityRank = rarityRank
+
 --------------------------------------------------------------------------------
 -- Awakening: +1 star = +20% power. Costs world materials + duplicate copies
 -- (same fighterId, not equipped). Index = the star you are buying.
@@ -198,10 +271,10 @@ AnimeConfig.Awaken = table.freeze({
 	powerPerStar = 0.2,
 	costs = table.freeze({
 		{ materials = 1, duplicates = 1 },
+		{ materials = 1, duplicates = 1 },
 		{ materials = 2, duplicates = 1 },
-		{ materials = 3, duplicates = 1 },
-		{ materials = 4, duplicates = 2 },
-		{ materials = 5, duplicates = 2 },
+		{ materials = 2, duplicates = 2 },
+		{ materials = 3, duplicates = 2 },
 	}),
 })
 
@@ -228,6 +301,18 @@ function AnimeConfig.teamPower(fighters: { [string]: Types.OwnedFighter }, team:
 		end
 	end
 	return total
+end
+
+-- Power of the single strongest equipped fighter (used by the Copy ability).
+function AnimeConfig.strongestFighterPower(fighters: { [string]: Types.OwnedFighter }, team: { string }): number
+	local best = 0
+	for _, uid in team do
+		local owned = fighters[uid]
+		if owned then
+			best = math.max(best, AnimeConfig.fighterPower(owned.fighterId, owned.stars))
+		end
+	end
+	return best
 end
 
 --------------------------------------------------------------------------------
@@ -257,7 +342,7 @@ AnimeConfig.Summon = table.freeze({
 	inventoryCap = 200,
 	gemCost1 = 50,
 	gemCost10 = 450,
-	coinCost1 = { 200, 3_000, 45_000, 700_000, 10_000_000 },
+	coinCost1 = table.freeze({ 200, 3_000, 45_000, 700_000, 10_000_000 }),
 	coinTenMultiplier = 9, -- x10 costs 9x a single
 	startingGems = 100,
 })
@@ -306,11 +391,6 @@ end
 AnimeConfig.Banners = table.freeze(banners)
 AnimeConfig.BannerOrder = table.freeze(bannerOrder)
 
-local function rarityRank(rarity: Rarity): number
-	return table.find(AnimeConfig.RarityOrder, rarity) :: number
-end
-AnimeConfig.rarityRank = rarityRank
-
 -- SERVER ONLY in practice: roll one summon. `rng` is one Random.new() per server.
 -- `pity` is the player's saved Lucky meter and is updated in place for gem banners.
 -- Returns the fighterId rolled.
@@ -355,7 +435,8 @@ function AnimeConfig.rollSummon(bannerId: string, rng: Random, pity: Pity): stri
 end
 
 --------------------------------------------------------------------------------
--- Battle: the server runs waves then a boss. Damage comes from team power only.
+-- Battle: waves 1-9 of regular enemies (wave 5 adds the Mini-boss), wave 10 is
+-- the timed Boss. Damage comes from server-side team power only.
 --------------------------------------------------------------------------------
 
 AnimeConfig.Battle = table.freeze({
@@ -365,34 +446,90 @@ AnimeConfig.Battle = table.freeze({
 	critMultiplier = 3,
 	ultimateMultiplier = 10, -- Ultimate = 10x a normal (non-crit) hit
 	ultimateCooldown = 20, -- seconds, enforced on the server
-	wavesPerWorld = 10,
-	enemiesPerWave = 3,
-	waveHpGrowth = 1.3, -- each wave's enemies have 1.3x the HP of the last
+	waves = 10, -- wave 10 is the boss
+	miniBossWave = 5,
+	groupSize = 3, -- regular enemies per wave (Rush overrides)
+	genericHpGrowth = 1.3, -- generic worlds: each wave's enemies have 1.3x HP
 	waveCoinGrowth = 0.15, -- +15% wave coins per wave
 	waveBreakSeconds = 1,
 	maxPartySize = 4,
 	autoRestartSeconds = 3,
 })
 
-function AnimeConfig.enemyHp(world: number, wave: number): number
+local function findRole(enemies: { EnemyDef }, role: EnemyRole): EnemyDef?
+	for _, def in enemies do
+		if def.role == role then
+			return def
+		end
+	end
+	return nil
+end
+
+local function spawnOf(def: EnemyDef): EnemySpawn
+	return { id = def.id, name = def.name, role = def.role, hp = def.hp, ability = def.ability }
+end
+
+-- Elites per wave for hand-made worlds: 0,1,1,1,2,2,2,3,3 for waves 1..9.
+local function eliteCount(wave: number): number
+	return (wave + 1) // 3
+end
+
+-- The ordered list of enemies for one wave. Shared so the client can preview
+-- a wave; the server's copy is the one that counts.
+function AnimeConfig.wavePlan(world: number, wave: number): { EnemySpawn }
 	local def = AnimeConfig.Worlds[world]
-	return math.floor(def.waveBaseHp * AnimeConfig.Battle.waveHpGrowth ^ (wave - 1))
+	local B = AnimeConfig.Battle
+	if wave >= B.waves then
+		return { spawnOf(def.boss) }
+	end
+
+	local plan: { EnemySpawn } = {}
+	local enemies = def.enemies
+	if enemies then
+		local regular = findRole(enemies, "Wave")
+		local elite = findRole(enemies, "Elite")
+		local mini = findRole(enemies, "MiniBoss")
+		if regular then
+			local count = if regular.ability == "Rush" then AnimeConfig.Abilities.Rush.groupSize else B.groupSize
+			for _ = 1, count do
+				table.insert(plan, spawnOf(regular))
+			end
+		end
+		if elite then
+			-- Spread elites through the wave instead of stacking them at the end.
+			local elites = eliteCount(wave)
+			for i = 1, elites do
+				local at = math.clamp(math.floor(i * (#plan + 1) / (elites + 1)) + i, 1, #plan + 1)
+				table.insert(plan, at, spawnOf(elite))
+			end
+		end
+		if mini and wave == B.miniBossWave then
+			table.insert(plan, spawnOf(mini))
+		end
+	else
+		local names = def.genericNames or { "Enemy" }
+		local hp = math.floor((def.genericBaseHp or 10) * B.genericHpGrowth ^ (wave - 1))
+		for i = 1, B.groupSize do
+			local name = names[((wave + i - 2) % #names) + 1]
+			table.insert(plan, { id = toId(name), name = name, role = "Wave", hp = hp, ability = nil })
+		end
+	end
+	return plan
 end
 
-function AnimeConfig.enemyName(world: number, wave: number, enemyIndex: number): string
-	local names = AnimeConfig.Worlds[world].enemyNames
-	return names[((wave + enemyIndex - 2) % #names) + 1]
-end
-
--- Coins for clearing one wave, before the rebirth multiplier.
+-- Coins for clearing one wave (1..9), before the rebirth multiplier.
 function AnimeConfig.waveCoins(world: number, wave: number): number
 	local def = AnimeConfig.Worlds[world]
 	local b = AnimeConfig.Battle
-	return math.floor(def.coinBase * b.enemiesPerWave * (1 + b.waveCoinGrowth * (wave - 1)))
+	return math.floor(def.coinBase * b.groupSize * (1 + b.waveCoinGrowth * (wave - 1)))
 end
 
-function AnimeConfig.boss(world: number): BossDef
-	return AnimeConfig.Worlds[world].boss
+function AnimeConfig.abilityText(ability: AbilityId?): string?
+	if not ability then
+		return nil
+	end
+	local entry = (AnimeConfig.Abilities :: any)[ability]
+	return if entry then entry.text else nil
 end
 
 --------------------------------------------------------------------------------
