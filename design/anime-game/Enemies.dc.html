@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enemies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;800;900&display=swap">
+<style>
+body{margin:0}
+
+</style>
+</helmet>
+<div style="width:1260px;box-sizing:border-box;padding:36px;display:flex;flex-direction:column;gap:18px;background:#12122a;font-family:'Nunito',sans-serif">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+<h1 style="margin:0;font:400 56px/1 'Bangers',sans-serif;letter-spacing:2px;color:#ff6b7a">Enemies</h1>
+<p style="margin:0;max-width:640px;font:800 16px/1.4 'Nunito',sans-serif;color:#e6e3ff;text-align:right">Three maps, each fought by its own characters turned evil (red eyes, purple aura). Waves 1 to 9 mix Wave and Elite enemies, wave 5 adds the Mini-boss, and wave 10 is the Boss.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:20px;background:#191633;border:3px solid #3fae5a;border-radius:20px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font:800 15px/1 'Nunito',sans-serif;color:#c9c4ef">World 1</span><h2 style="margin:0;font:400 34px/1 'Bangers',sans-serif;letter-spacing:1px;color:#fff">Leaf Village</h2></div>
+<div style="display:flex;gap:16px;font:800 15px/1.2 'Nunito',sans-serif;color:#ffd23f"><span>Needs no power · Boss timer 2:00</span><span style="color:#fff">Drops: 5K coins, 10 gems, Leaf Scroll (5%)</span></div>
+</div>
+<div style="display:flex;gap:14px;align-items:stretch"><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #5b6b8c;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#5b6b8c;color:#fff">Wave</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M16 40C16 18 64 18 64 40C56 30 24 30 16 40z" fill="#5a3b1e" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/><rect x="16" y="32" width="48" height="7" rx="2" fill="#2b4a8a" stroke="#0b0b1a" stroke-width="2.5"/><rect x="32" y="31" width="16" height="9" rx="2" fill="#c8d0e0" stroke="#0b0b1a" stroke-width="2"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Rogue Genin</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">50 HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Rushes in groups of 5</p>
+</div><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #1f64c9;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#1f64c9;color:#fff">Elite</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 42L10 22L22 28L24 8L34 22L40 4L46 22L56 8L58 28L70 22L66 42C56 30 24 30 14 42z" fill="#222" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/><rect x="16" y="32" width="48" height="7" rx="2" fill="#2b4a8a" stroke="#0b0b1a" stroke-width="2.5"/><rect x="32" y="31" width="16" height="9" rx="2" fill="#c8d0e0" stroke="#0b0b1a" stroke-width="2"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Shadow Twin Clone</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">400 HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Splits into 2 when hit below half</p>
+</div><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #8a3ffc;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#8a3ffc;color:#fff">Mini-boss</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M16 40L20 18L28 24L30 2L40 18L50 2L52 24L60 18L64 40C56 30 24 30 16 40z" fill="#d8dde6" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/><path d="M17 52C24 50 56 50 63 52L60 66C52 72 28 72 20 66z" fill="#2b2b3a" stroke="#0b0b1a" stroke-width="2.5"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Corrupted Copy Sensei</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">3K HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Copies your strongest fighter's attack</p>
+</div><div style="flex:1.4;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #ffd23f;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#c2185b;color:#fff">Boss</span>
+<svg viewBox="0 0 80 80" width="120" height="120" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><path d="M14 40C12 64 16 76 22 78L58 78C64 76 68 64 66 40z" fill="#f4f4f4" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 44C12 16 68 16 66 44C58 30 22 30 14 44z" fill="#f4f4f4" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/><path d="M26 56l-3 6M57 56l3 6" stroke="#c2185b" stroke-width="3" stroke-linecap="round"/></svg>
+<div style="font:400 24px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Corrupted Toad Sage</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">25K HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Toad Stomp every 20s: a shockwave that knocks your team back</p>
+</div></div>
+</div><div style="display:flex;flex-direction:column;gap:14px;padding:20px;background:#191633;border:3px solid #c0392b;border-radius:20px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font:800 15px/1 'Nunito',sans-serif;color:#c9c4ef">World 3</span><h2 style="margin:0;font:400 34px/1 'Bangers',sans-serif;letter-spacing:1px;color:#fff">Demon Forest</h2></div>
+<div style="display:flex;gap:16px;font:800 15px/1.2 'Nunito',sans-serif;color:#ffd23f"><span>Needs 2K power · Boss timer 2:00</span><span style="color:#fff">Drops: 40K coins, 25 gems, Moon Shard (2%)</span></div>
+</div>
+<div style="display:flex;gap:14px;align-items:stretch"><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #5b6b8c;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#5b6b8c;color:#fff">Wave</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M16 40C16 18 64 18 64 40C56 30 24 30 16 40z" fill="#3a2a1e" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Lost Recruit</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">25K HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Fast but weak, comes in big waves</p>
+</div><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #1f64c9;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#1f64c9;color:#fff">Elite</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><path d="M18 30L24 12L32 26z M62 30L56 12L48 26z" fill="#8a8a9a" stroke="#0b0b1a" stroke-width="2.5"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 42L10 22L22 28L24 8L34 22L40 4L46 22L56 8L58 28L70 22L66 42C56 30 24 30 14 42z" fill="#2a3a5a" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Boar Mask Brute</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">150K HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Charges in a straight line, takes double damage after</p>
+</div><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #8a3ffc;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#8a3ffc;color:#fff">Mini-boss</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><path d="M24 8L28 16M40 4L42 12M56 8L52 16" stroke="#e03a1a" stroke-width="4" stroke-linecap="round"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 42L10 22L22 28L24 8L34 22L40 4L46 22L56 8L58 28L70 22L66 42C56 30 24 30 14 42z" fill="#ffcf33" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Corrupted Flame Pillar</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">600K HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Fire wall that burns your team for 5s</p>
+</div><div style="flex:1.4;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #ffd23f;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#c2185b;color:#fff">Boss</span>
+<svg viewBox="0 0 80 80" width="120" height="120" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><path d="M14 40C12 64 16 76 22 78L58 78C64 76 68 64 66 40z" fill="#3a1a3a" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#f5e6e6" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 44C12 16 68 16 66 44C58 30 22 30 14 44z" fill="#3a1a3a" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="31" cy="38" rx="3" ry="2" fill="#c0392b"/><ellipse cx="49" cy="38" rx="3" ry="2" fill="#c0392b"/></svg>
+<div style="font:400 24px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Moon Demon</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">2M HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Blood Moon: heals 10% once at half HP, so save your Ultimate</p>
+</div></div>
+</div><div style="display:flex;flex-direction:column;gap:14px;padding:20px;background:#191633;border:3px solid #f39c12;border-radius:20px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<div style="display:flex;align-items:baseline;gap:12px"><span style="font:800 15px/1 'Nunito',sans-serif;color:#c9c4ef">World 5</span><h2 style="margin:0;font:400 34px/1 'Bangers',sans-serif;letter-spacing:1px;color:#fff">Saiyan Planet</h2></div>
+<div style="display:flex;gap:16px;font:800 15px/1.2 'Nunito',sans-serif;color:#ffd23f"><span>Needs 300K power · Boss timer 3:00</span><span style="color:#fff">Drops: 50M coins, 100 gems, Saiyan Core (1%)</span></div>
+</div>
+<div style="display:flex;gap:14px;align-items:stretch"><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #5b6b8c;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#5b6b8c;color:#fff">Wave</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><circle cx="34" cy="22" r="1.8" fill="#0b0b1a"/><circle cx="40" cy="20" r="1.8" fill="#0b0b1a"/><circle cx="46" cy="22" r="1.8" fill="#0b0b1a"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Rogue Monk</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">4M HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Throws energy discs from far away</p>
+</div><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #1f64c9;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#1f64c9;color:#fff">Elite</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><path d="M32 22L28 6M48 22L52 6" stroke="#0b0b1a" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="6" r="3" fill="#7fd07f" stroke="#0b0b1a" stroke-width="2"/><circle cx="52" cy="6" r="3" fill="#7fd07f" stroke="#0b0b1a" stroke-width="2"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#7fd07f" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Corrupted Green Sage</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">25M HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Heals nearby enemies every 8s: hit it first</p>
+</div><div style="flex:1;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #8a3ffc;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#8a3ffc;color:#fff">Mini-boss</span>
+<svg viewBox="0 0 80 80" width="90" height="90" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M16 40L20 18L28 24L30 2L40 18L50 2L52 24L60 18L64 40C56 30 24 30 16 40z" fill="#1c1c1c" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/></svg>
+<div style="font:400 20px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Spiky Prince</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">120M HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Powers up at 30% HP and hits twice as hard</p>
+</div><div style="flex:1.4;min-width:0;box-sizing:border-box;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1e1b4b;border:3px solid #ffd23f;border-radius:16px">
+<span style="font:900 13px/1 'Nunito',sans-serif;padding:4px 10px;border-radius:99px;background:#c2185b;color:#fff">Boss</span>
+<svg viewBox="0 0 80 80" width="120" height="120" aria-hidden="true"><circle cx="40" cy="44" r="38" fill="#7a1fa2" fill-opacity=".35" stroke="#b44cff" stroke-width="3" stroke-dasharray="3 5"/><circle cx="40" cy="44" r="38" fill="none" stroke="#c8d0e0" stroke-width="3" stroke-dasharray="5 6"/><ellipse cx="40" cy="46" rx="24" ry="26" fill="#ffd9b8" stroke="#0b0b1a" stroke-width="3"/><ellipse cx="31" cy="48" rx="4" ry="5.5" fill="#e0283a"/><ellipse cx="49" cy="48" rx="4" ry="5.5" fill="#e0283a"/><circle cx="32.5" cy="46" r="1.6" fill="#fff"/><circle cx="50.5" cy="46" r="1.6" fill="#fff"/><path d="M27 40L35 42M53 40L45 42" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M35 63q5 -4 10 0" fill="none" stroke="#0b0b1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 42L10 22L22 28L24 8L34 22L40 4L46 22L56 8L58 28L70 22L66 42C56 30 24 30 14 42z" fill="#c8d0e0" stroke="#0b0b1a" stroke-width="3" stroke-linejoin="round"/></svg>
+<div style="font:400 24px/1.05 'Bangers',sans-serif;letter-spacing:.5px;color:#fff;text-align:center">Corrupted Silver Instinct</div>
+<div style="font:900 16px/1 'Nunito',sans-serif;color:#ff6b7a">600M HP</div>
+<p style="margin:0;font:700 14px/1.35 'Nunito',sans-serif;color:#d8d4f5;text-align:center">Dodge Stance: 30% of hits miss for 5s, every 25s</p>
+</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1260,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

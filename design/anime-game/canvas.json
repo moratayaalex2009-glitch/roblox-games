@@ -30,12 +30,20 @@
    "w": 1260,
    "h": 1300,
    "title": "Fighter Index"
+  },
+  "Enemies.dc.html": {
+   "x": 1340,
+   "y": 883,
+   "w": 1260,
+   "h": 1500,
+   "title": "Enemies"
   }
  },
  "order": [
   "Main.dc.html",
   "Battle.dc.html",
-  "Fighters.dc.html"
+  "Fighters.dc.html",
+  "Enemies.dc.html"
  ],
  "notes": {
   "t1": {

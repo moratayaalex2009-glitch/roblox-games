@@ -116,7 +116,7 @@ local function loadProfile(player: Player): Profile?
 		local lockedElsewhere = false
 		local loaded: Profile? = nil
 		local ok, err = pcall(function()
-			store:UpdateAsync(key, function(stored: any)
+			store:UpdateAsync(key, function(stored: any): any
 				-- may run more than once; never yield in here
 				lockedElsewhere = false
 				loaded = nil
@@ -162,7 +162,7 @@ local function writeProfile(userId: number, profile: Profile, release: boolean):
 	for attempt = 1, SAVE_ATTEMPTS do
 		local lostLock = false
 		local ok, err = pcall(function()
-			store:UpdateAsync(key, function(stored: any)
+			store:UpdateAsync(key, function(stored: any): any
 				lostLock = false
 				local lock = if typeof(stored) == "table" then stored.lock else nil
 				if typeof(lock) == "table" and lock.jobId ~= SERVER_ID then

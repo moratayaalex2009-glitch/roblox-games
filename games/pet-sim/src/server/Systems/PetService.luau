@@ -137,7 +137,7 @@ local function onFuse(player: Player, uidArg: unknown): ActionResult
 		return fail("You don't own that pet")
 	end
 	local base = profile.pets[index]
-	local nextTier = PetMath.nextTier(base.tier)
+	local nextTier: Types.PetTier? = PetMath.nextTier(base.tier)
 	if not nextTier then
 		return fail("Rainbow pets can't be fused further")
 	end
