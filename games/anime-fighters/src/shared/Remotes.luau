@@ -10,6 +10,7 @@ export type RemoteName =
 	"Summon" -- (bannerId: string, count: 1 | 10)
 	| "EquipFighter" -- (uid: string)
 	| "UnequipFighter" -- (uid: string)
+	| "EquipBest" -- ()
 	| "ReleaseFighter" -- (uid: string)
 	| "Awaken" -- (uid: string)
 	| "UnlockWorld" -- (world: number)
@@ -37,6 +38,7 @@ Remotes.Reliable = table.freeze({
 	"Summon",
 	"EquipFighter",
 	"UnequipFighter",
+	"EquipBest",
 	"ReleaseFighter",
 	"Awaken",
 	"UnlockWorld",
