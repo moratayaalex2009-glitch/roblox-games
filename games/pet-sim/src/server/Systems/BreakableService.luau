@@ -128,6 +128,15 @@ local function breakIt(breakable: Breakable)
 	end)
 end
 
+-- Tell the client the server is no longer attacking `instance` for it, so its
+-- UI doesn't keep showing a target that isn't being hit.
+local function clearTarget(player: Player, instance: Instance?)
+	targets[player] = nil
+	if instance and player.Parent == Players then
+		Remotes.event("TargetCleared"):FireClient(player, instance)
+	end
+end
+
 local function onTarget(player: Player, targetArg: unknown)
 	if not Guard.allow(player, "Target", 10, 10) then
 		return
@@ -141,10 +150,16 @@ local function onTarget(player: Player, targetArg: unknown)
 	end
 	local breakable = breakables[targetArg]
 	local profile = DataService.get(player)
-	if not breakable or breakable.broken or not profile then
-		return
-	end
-	if breakable.world ~= profile.currentWorld or not inReach(player, breakable, REACH) then
+	if
+		not breakable
+		or breakable.broken
+		or not profile
+		or breakable.world ~= profile.currentWorld
+		or not inReach(player, breakable, REACH)
+	then
+		-- rejected: the client already switched its UI to this target, so drop
+		-- the old one too and say so
+		clearTarget(player, targetArg)
 		return
 	end
 	targets[player] = breakable
@@ -159,7 +174,8 @@ local function tick()
 			or breakable.world ~= profile.currentWorld
 			or not inReach(player, breakable, TICK_REACH)
 		then
-			targets[player] = nil
+			-- a broken crate is handled by the client (it retargets); other drops are announced
+			clearTarget(player, if breakable.broken then nil else breakable.instance)
 			continue
 		end
 		local damage =

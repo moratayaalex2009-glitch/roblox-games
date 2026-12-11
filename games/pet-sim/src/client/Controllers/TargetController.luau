@@ -126,11 +126,18 @@ local function nearest(): Instance?
 	return best
 end
 
-setTarget = function(instance: Instance?)
+-- Local UI only (no server request).
+local function clearLocal()
 	for _, connection in connections do
 		connection:Disconnect()
 	end
 	table.clear(connections)
+	current = nil
+	billboard.Enabled = false
+end
+
+setTarget = function(instance: Instance?)
+	clearLocal()
 	current = instance
 	Remotes.event("Target"):FireServer(instance)
 	if not instance then
@@ -187,7 +194,9 @@ local function onInput(input: InputObject, processed: boolean)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local hit = workspace:Raycast(ray.Origin, ray.Direction * RAY_LENGTH, params)
 	local breakable = breakableFrom(if hit then hit.Instance else nil)
-	if not breakable or breakable == current or not inMyWorld(breakable) then
+	-- re-tapping the current target re-sends it on purpose: the server may have
+	-- dropped it (out of reach for a moment); its rate limit covers spam
+	if not breakable or not inMyWorld(breakable) then
 		return
 	end
 	local origin = rootPosition()
@@ -200,6 +209,11 @@ end
 function TargetController.start()
 	billboard.Parent = player:WaitForChild("PlayerGui")
 	UserInputService.InputBegan:Connect(onInput)
+	Remotes.event("TargetCleared").OnClientEvent:Connect(function(instance: Instance)
+		if current == instance then
+			clearLocal()
+		end
+	end)
 	StateController.onChanged(function(state)
 		-- teleported away: drop a target from the old world
 		if current and current:GetAttribute("World") ~= state.currentWorld then

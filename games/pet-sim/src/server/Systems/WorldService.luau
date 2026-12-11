@@ -3,6 +3,7 @@
 -- unlocked worlds. currentWorld is the server's truth for which crates a
 -- player may hit, so walking into another world's area earns nothing.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
@@ -15,6 +16,8 @@ local Guard = require(script.Parent.Parent.Util.Guard)
 type ActionResult = Types.ActionResult
 
 local WorldService = {}
+
+local characterConnections: { [Player]: RBXScriptConnection } = {}
 
 local function fail(message: string): ActionResult
 	return { ok = false, message = message }
@@ -116,7 +119,14 @@ function WorldService.init()
 	Remotes.func("TeleportWorld").OnServerInvoke = onTeleport
 
 	DataService.onProfileLoaded(function(player)
-		player.CharacterAdded:Connect(function(character)
+		if player.Parent ~= Players then
+			return
+		end
+		local old = characterConnections[player]
+		if old then
+			old:Disconnect()
+		end
+		characterConnections[player] = player.CharacterAdded:Connect(function(character)
 			onCharacterAdded(player, character)
 		end)
 		local character = player.Character
@@ -124,7 +134,13 @@ function WorldService.init()
 			onCharacterAdded(player, character)
 		end
 	end)
-	-- No PlayerRemoving cleanup needed: the connection dies with the Player.
+	Players.PlayerRemoving:Connect(function(player)
+		local connection = characterConnections[player]
+		if connection then
+			connection:Disconnect()
+			characterConnections[player] = nil
+		end
+	end)
 end
 
 return WorldService

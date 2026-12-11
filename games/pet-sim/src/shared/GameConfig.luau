@@ -25,6 +25,12 @@ export type EggDef = {
 	odds: { [string]: number }, -- petId -> weight (percent)
 }
 
+-- One Lucky meter per premium egg, so cheap eggs can't charge an expensive egg's meter.
+export type Pity = {
+	sinceEpic: number,
+	sinceLegendary: number,
+}
+
 export type WorldDef = {
 	index: number,
 	name: string,
@@ -50,11 +56,51 @@ GameConfig.RarityMultiplier = table.freeze({
 local WORLD_BASE = { 1, 8, 60, 450, 3500 }
 
 GameConfig.Worlds = table.freeze({
-	{ index = 1, name = "Sunny Meadow", unlockCost = 0, powerNeeded = 0, coinBoost = 1, crateHealth = 10, eggs = { "MeadowEgg", "SunnyEgg" } },
-	{ index = 2, name = "Candy Canyon", unlockCost = 25_000, powerNeeded = 150, coinBoost = 6, crateHealth = 120, eggs = { "GummyEgg", "SugarEgg" } },
-	{ index = 3, name = "Frost Peaks", unlockCost = 400_000, powerNeeded = 2_000, coinBoost = 40, crateHealth = 1_500, eggs = { "SnowEgg", "AuroraEgg" } },
-	{ index = 4, name = "Lava Core", unlockCost = 6_000_000, powerNeeded = 25_000, coinBoost = 250, crateHealth = 18_000, eggs = { "EmberEgg", "MagmaEgg" } },
-	{ index = 5, name = "Galaxy Rift", unlockCost = 100_000_000, powerNeeded = 300_000, coinBoost = 1_500, crateHealth = 220_000, eggs = { "StarEgg", "VoidEgg" } },
+	{
+		index = 1,
+		name = "Sunny Meadow",
+		unlockCost = 0,
+		powerNeeded = 0,
+		coinBoost = 1,
+		crateHealth = 10,
+		eggs = { "MeadowEgg", "SunnyEgg" },
+	},
+	{
+		index = 2,
+		name = "Candy Canyon",
+		unlockCost = 25_000,
+		powerNeeded = 150,
+		coinBoost = 6,
+		crateHealth = 120,
+		eggs = { "GummyEgg", "SugarEgg" },
+	},
+	{
+		index = 3,
+		name = "Frost Peaks",
+		unlockCost = 400_000,
+		powerNeeded = 2_000,
+		coinBoost = 40,
+		crateHealth = 1_500,
+		eggs = { "SnowEgg", "AuroraEgg" },
+	},
+	{
+		index = 4,
+		name = "Lava Core",
+		unlockCost = 6_000_000,
+		powerNeeded = 25_000,
+		coinBoost = 250,
+		crateHealth = 18_000,
+		eggs = { "EmberEgg", "MagmaEgg" },
+	},
+	{
+		index = 5,
+		name = "Galaxy Rift",
+		unlockCost = 100_000_000,
+		powerNeeded = 300_000,
+		coinBoost = 1_500,
+		crateHealth = 220_000,
+		eggs = { "StarEgg", "VoidEgg" },
+	},
 } :: { WorldDef })
 
 -- Pets per world, in rarity order: Common, Uncommon, Rare, Epic, Legendary (+ Secret in world 5)
@@ -74,7 +120,7 @@ end
 local pets: { [string]: PetDef } = {}
 for world, names in PET_NAMES do
 	for i, name in names do
-		local rarity = RARITY_ORDER[i]
+		local rarity: Rarity = RARITY_ORDER[i]
 		pets[toId(name)] = {
 			id = toId(name),
 			name = name,
@@ -87,26 +133,28 @@ end
 GameConfig.Pets = table.freeze(pets)
 
 -- Odds templates (percent). Basic eggs never drop Legendary.
-local BASIC_ODDS = { 75, 20, 4.5, 0.5 }
-local PREMIUM_ODDS = { 60, 28, 9, 2.8, 0.2 }
+local BASIC_ODDS: { number } = { 75, 20, 4.5, 0.5 }
+local PREMIUM_ODDS: { number } = { 60, 28, 9, 2.8, 0.2 }
 
-local EGG_DEFS = {
-	{ "MeadowEgg", "Meadow Egg", 1, 100, false },
-	{ "SunnyEgg", "Sunny Egg", 1, 1_500, true },
-	{ "GummyEgg", "Gummy Egg", 2, 5_000, false },
-	{ "SugarEgg", "Sugar Egg", 2, 40_000, true },
-	{ "SnowEgg", "Snow Egg", 3, 80_000, false },
-	{ "AuroraEgg", "Aurora Egg", 3, 650_000, true },
-	{ "EmberEgg", "Ember Egg", 4, 1_200_000, false },
-	{ "MagmaEgg", "Magma Egg", 4, 10_000_000, true },
-	{ "StarEgg", "Star Egg", 5, 20_000_000, false },
-	{ "VoidEgg", "Void Egg", 5, 150_000_000, true },
+type EggRow = { id: string, name: string, world: number, price: number, premium: boolean }
+
+local EGG_DEFS: { EggRow } = {
+	{ id = "MeadowEgg", name = "Meadow Egg", world = 1, price = 100, premium = false },
+	{ id = "SunnyEgg", name = "Sunny Egg", world = 1, price = 1_500, premium = true },
+	{ id = "GummyEgg", name = "Gummy Egg", world = 2, price = 5_000, premium = false },
+	{ id = "SugarEgg", name = "Sugar Egg", world = 2, price = 40_000, premium = true },
+	{ id = "SnowEgg", name = "Snow Egg", world = 3, price = 80_000, premium = false },
+	{ id = "AuroraEgg", name = "Aurora Egg", world = 3, price = 650_000, premium = true },
+	{ id = "EmberEgg", name = "Ember Egg", world = 4, price = 1_200_000, premium = false },
+	{ id = "MagmaEgg", name = "Magma Egg", world = 4, price = 10_000_000, premium = true },
+	{ id = "StarEgg", name = "Star Egg", world = 5, price = 20_000_000, premium = false },
+	{ id = "VoidEgg", name = "Void Egg", world = 5, price = 150_000_000, premium = true },
 }
 
 local eggs: { [string]: EggDef } = {}
 for _, def in EGG_DEFS do
-	local id, name, world, price, premium = def[1] :: string, def[2] :: string, def[3] :: number, def[4] :: number, def[5] :: boolean
-	local template = if premium then PREMIUM_ODDS else BASIC_ODDS
+	local id, name, world, price, premium = def.id, def.name, def.world, def.price, def.premium
+	local template: { number } = if premium then PREMIUM_ODDS else BASIC_ODDS
 	local odds: { [string]: number } = {}
 	for i, weight in template do
 		odds[toId(PET_NAMES[world][i])] = weight
@@ -116,15 +164,20 @@ for _, def in EGG_DEFS do
 		odds[toId(PET_NAMES[5][6])] = 0.001
 		odds[toId(PET_NAMES[5][1])] -= 0.001
 	end
-	eggs[id] = { id = id, name = name, world = world, price = price, premium = premium, odds = odds }
+	eggs[id] =
+		{ id = id, name = name, world = world, price = price, premium = premium, odds = odds }
 end
 GameConfig.Eggs = table.freeze(eggs)
 
--- Lucky meter (pity). Counted per player on premium hatches, saved in their data.
+-- Lucky meter (pity). Counted per player AND per premium egg, saved in their data.
 GameConfig.Pity = table.freeze({
-	epicAfter = 150, -- 150 premium hatches with no Epic+ -> next one is Epic
+	epicAfter = 150, -- 150 hatches of one premium egg with no Epic+ -> next one is Epic
 	legendaryAfter = 1_500, -- 1,500 with no Legendary -> next one is Legendary
 })
+
+function GameConfig.rarityRank(rarity: Rarity): number
+	return table.find(RARITY_ORDER, rarity) or 1
+end
 
 -- Fusion: 5 of the same pet -> Golden, 5 Goldens -> Rainbow.
 GameConfig.Fusion = table.freeze({
@@ -145,15 +198,18 @@ function GameConfig.rebirthCost(rebirths: number): number
 end
 
 function GameConfig.coinMultiplier(world: number, rebirths: number): number
-	return GameConfig.Worlds[world].coinBoost * (1 + GameConfig.Rebirth.coinBoostPerRebirth * rebirths)
+	return GameConfig.Worlds[world].coinBoost
+		* (1 + GameConfig.Rebirth.coinBoostPerRebirth * rebirths)
 end
 
 -- Server-only: roll one hatch. `rng` should be one Random.new() per server.
--- `pity` is the player's saved Lucky meter: { sinceEpic: number, sinceLegendary: number }.
-function GameConfig.rollEgg(eggId: string, rng: Random, pity: { sinceEpic: number, sinceLegendary: number }): string
+-- `pityByEgg` is the player's saved Lucky meters, keyed by egg id. Only this
+-- egg's meter is read and updated (created on first premium hatch).
+function GameConfig.rollEgg(eggId: string, rng: Random, pityByEgg: { [string]: Pity }): string
 	local egg = GameConfig.Eggs[eggId]
 	assert(egg, "unknown egg")
 
+	local pity: Pity = pityByEgg[eggId] or { sinceEpic = 0, sinceLegendary = 0 }
 	local forced: Rarity? = nil
 	if egg.premium then
 		if pity.sinceLegendary + 1 >= GameConfig.Pity.legendaryAfter then
@@ -186,10 +242,12 @@ function GameConfig.rollEgg(eggId: string, rng: Random, pity: { sinceEpic: numbe
 	end
 
 	if egg.premium then
-		local rarity = GameConfig.Pets[result].rarity
-		local mult = GameConfig.RarityMultiplier[rarity]
-		pity.sinceEpic = if mult >= GameConfig.RarityMultiplier.Epic then 0 else pity.sinceEpic + 1
-		pity.sinceLegendary = if mult >= GameConfig.RarityMultiplier.Legendary then 0 else pity.sinceLegendary + 1
+		local rank = GameConfig.rarityRank(GameConfig.Pets[result].rarity)
+		pity.sinceEpic = if rank >= GameConfig.rarityRank("Epic") then 0 else pity.sinceEpic + 1
+		pity.sinceLegendary = if rank >= GameConfig.rarityRank("Legendary")
+			then 0
+			else pity.sinceLegendary + 1
+		pityByEgg[eggId] = pity
 	end
 	return result
 end

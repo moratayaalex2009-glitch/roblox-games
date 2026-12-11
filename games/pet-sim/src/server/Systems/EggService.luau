@@ -55,7 +55,7 @@ local function onHatch(player: Player, eggIdArg: unknown, countArg: unknown): Ha
 	profile.coins -= cost
 	local hatched = {}
 	for _ = 1, count do
-		-- rollEgg updates profile.pity in place (saved with the profile)
+		-- rollEgg reads/updates only this egg's meter in profile.pity (saved with the profile)
 		local petId = GameConfig.rollEgg(egg.id, rng, profile.pity)
 		table.insert(hatched, PetService.grant(profile, petId, "Normal"))
 	end

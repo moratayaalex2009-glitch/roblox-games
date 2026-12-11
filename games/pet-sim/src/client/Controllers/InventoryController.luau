@@ -112,6 +112,7 @@ function InventoryController.start()
 	local deleteArmedAt = 0
 	local pending = false
 	local cards: { [string]: PetCard.PetCard } = {}
+	local cardKeys: { [string]: string } = {} -- uid -> petId/tier the card was built for
 	local dirty = true
 
 	local function updateActions()
@@ -173,22 +174,40 @@ function InventoryController.start()
 			return
 		end
 		dirty = false
-		for _, card in cards do
-			card.root:Destroy()
-		end
-		table.clear(cards)
+		-- Diff by uid: keep existing cards, only build new ones and drop gone ones.
+		local present: { [string]: boolean } = {}
 		for i, pet in sortPets(state) do
-			local card = PetCard.build(scroller, pet, {
-				name = pet.uid,
-				size = UDim2.fromScale(1, 1),
-				layoutOrder = i,
-				corner = UDim.new(0.12, 0),
-			})
-			card.setEquipped(table.find(state.equipped, pet.uid) ~= nil)
-			card.face.Activated:Connect(function()
-				select(pet.uid)
-			end)
-			cards[pet.uid] = card
+			present[pet.uid] = true
+			local key = pet.petId .. "/" .. pet.tier
+			local card: PetCard.PetCard? = cards[pet.uid]
+			if card and cardKeys[pet.uid] ~= key then
+				card.root:Destroy()
+				card = nil
+			end
+			local uid = pet.uid
+			local live: PetCard.PetCard = card
+				or PetCard.build(scroller, pet, {
+					name = uid,
+					size = UDim2.fromScale(1, 1),
+					layoutOrder = i,
+					corner = UDim.new(0.12, 0),
+				})
+			if live ~= card then
+				live.face.Activated:Connect(function()
+					select(uid)
+				end)
+				cards[uid] = live
+				cardKeys[uid] = key
+			end
+			live.root.LayoutOrder = i
+			live.setEquipped(table.find(state.equipped, pet.uid) ~= nil)
+		end
+		for uid, card in cards do
+			if not present[uid] then
+				card.root:Destroy()
+				cards[uid] = nil
+				cardKeys[uid] = nil
+			end
 		end
 		stats.Text =
 			`Power {Format.short(state.teamPower)} · Equipped {#state.equipped}/{state.maxEquipped} · Pets {#state.pets}/{state.inventoryCap}`

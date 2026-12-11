@@ -164,10 +164,7 @@ local function waitForDismiss(overlay: TextButton)
 	connection:Disconnect()
 end
 
-local function playReveal(eggId: string, pets: { Types.OwnedPet })
-	local egg = GameConfig.Eggs[eggId]
-	local screen = getGui()
-
+local function makeOverlay(): TextButton
 	local overlay = Instance.new("TextButton")
 	overlay.Name = "Overlay"
 	overlay.Text = ""
@@ -176,7 +173,14 @@ local function playReveal(eggId: string, pets: { Types.OwnedPet })
 	overlay.BackgroundColor3 = Colors.Dim
 	overlay.BackgroundTransparency = 1
 	overlay.Size = UDim2.fromScale(1, 1)
-	overlay.Parent = screen
+	overlay.Parent = getGui()
+	return overlay
+end
+
+-- Everything the reveal creates lives under `overlay`; the caller destroys it
+-- even if this errors, so a failed reveal can never leave the screen blocked.
+local function playReveal(overlay: TextButton, eggId: string, pets: { Types.OwnedPet })
+	local egg = GameConfig.Eggs[eggId]
 	play(TweenService:Create(overlay, Tween.Fade, { BackgroundTransparency = 0.35 }))
 
 	local stage = Instance.new("Frame")
@@ -270,7 +274,6 @@ local function playReveal(eggId: string, pets: { Types.OwnedPet })
 	end
 	hint.Visible = false
 	play(TweenService:Create(overlay, Tween.Fade, { BackgroundTransparency = 1 })).Completed:Wait()
-	overlay:Destroy()
 end
 
 -- Called by the Egg Shop. One hatch at a time; the server rate-limits anyway.
@@ -282,9 +285,11 @@ function HatchController.hatch(eggId: string, count: number)
 	local result = Request.invoke("HatchEgg", eggId, count)
 	local pets = result.pets
 	if result.ok == true and typeof(pets) == "table" then
+		local overlay = makeOverlay()
 		local ok, err = pcall(function()
-			playReveal(eggId, pets :: { Types.OwnedPet })
+			playReveal(overlay, eggId, pets :: { Types.OwnedPet })
 		end)
+		overlay:Destroy()
 		if not ok then
 			warn("[HatchController] reveal failed:", err)
 		end

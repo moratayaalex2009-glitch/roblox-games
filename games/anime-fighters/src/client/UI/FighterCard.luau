@@ -33,7 +33,7 @@ function FighterCard.new(parent: Instance, owned: Types.OwnedFighter, equipped: 
 	local def = AnimeConfig.Fighters[owned.fighterId]
 	local rarity: Types.Rarity = if def then def.rarity else "Common"
 	local color = Theme.Rarity[rarity]
-	local p = props or {}
+	local p: Kit.Props = props or {}
 
 	local card = Instance.new("TextButton")
 	card.Name = owned.uid

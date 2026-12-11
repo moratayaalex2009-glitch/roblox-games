@@ -159,9 +159,9 @@ function HudController.init()
 
 	toastHolder = Kit.frame(gui, {
 		name = "Toasts",
-		size = UDim2.fromScale(0.42, 0.25),
-		pos = UDim2.fromScale(0.5, 0.135),
-		anchor = Vector2.new(0.5, 0),
+		size = UDim2.fromScale(0.3, 0.3),
+		pos = UDim2.fromScale(0.99, 0.12),
+		anchor = Vector2.new(1, 0),
 		transparency = 1,
 		corner = 0,
 		z = 20,
@@ -178,22 +178,23 @@ function HudController.init()
 		corner = 0,
 	})
 	Kit.list(menu, Enum.FillDirection.Vertical, 0.04)
-	local entries: { { string, Color3, () -> () } } = {
-		{ "Summon", Theme.Colors.Orange, SummonController.toggle },
-		{ "Team", Theme.Colors.Gold, TeamController.toggle },
-		{ "Worlds", Theme.Colors.Blue, WorldController.toggle },
+	type MenuEntry = { label: string, color: Color3, onClick: () -> () }
+	local entries: { MenuEntry } = {
+		{ label = "Summon", color = Theme.Colors.Orange, onClick = SummonController.toggle },
+		{ label = "Team", color = Theme.Colors.Gold, onClick = TeamController.toggle },
+		{ label = "Worlds", color = Theme.Colors.Blue, onClick = WorldController.toggle },
 	}
 	for i, entry in entries do
 		local button = Kit.button(menu, {
-			name = entry[1],
-			text = entry[1],
+			name = entry.label,
+			text = entry.label,
 			size = UDim2.fromScale(1, 0.3),
-			color = entry[2],
+			color = entry.color,
 			aspect = 1,
 			order = i,
 			maxText = Theme.TextSize.Small,
 		})
-		button.Activated:Connect(entry[3])
+		button.Activated:Connect(entry.onClick)
 	end
 end
 

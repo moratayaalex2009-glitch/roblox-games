@@ -27,8 +27,11 @@ local function onAwaken(player: Player, uidArg: unknown)
 		return
 	end
 	local def = AnimeConfig.Fighters[target.fighterId]
+	if not def then
+		return
+	end
 	local cost = AnimeConfig.awakenCost(target.stars)
-	if not def or not cost then
+	if not cost then
 		Net.notify(player, "That fighter is fully awakened.", "info")
 		return
 	end

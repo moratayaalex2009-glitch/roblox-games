@@ -12,6 +12,7 @@ export type EventName =
 	| "CurrencyChanged" -- server -> client: coins, gems
 	| "CoinsEarned" -- server -> client: amount, world position
 	| "Target" -- client -> server: breakable Instance or nil
+	| "TargetCleared" -- server -> client: the server dropped your target (Instance)
 
 -- Client -> server requests that return Types.ActionResult / HatchResult / ClientState.
 export type FunctionName =
@@ -25,7 +26,8 @@ export type FunctionName =
 	| "TeleportWorld"
 	| "Rebirth"
 
-local EVENTS: { EventName } = { "StateChanged", "CurrencyChanged", "CoinsEarned", "Target" }
+local EVENTS: { EventName } =
+	{ "StateChanged", "CurrencyChanged", "CoinsEarned", "Target", "TargetCleared" }
 local FUNCTIONS: { FunctionName } = {
 	"GetState",
 	"HatchEgg",

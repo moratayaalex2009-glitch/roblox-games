@@ -15,6 +15,9 @@ export type Pity = {
 	sinceLegendary: number,
 }
 
+-- Lucky meters keyed by premium egg id (missing = 0/0).
+export type PityByEgg = { [string]: Pity }
+
 export type DailyQuest = {
 	id: string,
 	progress: number,
@@ -37,7 +40,7 @@ export type Profile = {
 	currentWorld: number,
 	pets: { OwnedPet },
 	equipped: { string }, -- pet uids
-	pity: Pity,
+	pity: PityByEgg,
 	dailyQuests: DailyQuests,
 	nextPetUid: number,
 }
@@ -51,7 +54,7 @@ export type ClientState = {
 	currentWorld: number,
 	pets: { OwnedPet },
 	equipped: { string },
-	pity: Pity,
+	pity: PityByEgg,
 	teamPower: number,
 	maxEquipped: number,
 	inventoryCap: number,

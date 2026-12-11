@@ -42,7 +42,7 @@ end
 
 local renderDetail: () -> ()
 
-local function select(uid: string?)
+local function selectFighter(uid: string?)
 	selectedUid = uid
 	releaseArmedUntil = 0
 	renderDetail()
@@ -102,7 +102,7 @@ local function renderSlots()
 			ratio.AspectRatio = 0.72
 			ratio.Parent = card
 			card.Activated:Connect(function()
-				select(owned.uid)
+				selectFighter(owned.uid)
 			end)
 		else
 			Kit.label(slotsRow, {
@@ -157,7 +157,7 @@ local function renderGrid()
 			local card = FighterCard.new(grid, owned, equipped, nil)
 			local uid = owned.uid
 			card.Activated:Connect(function()
-				select(uid)
+				selectFighter(uid)
 			end)
 			entry = { card = card, signature = signature }
 			cards[owned.uid] = entry

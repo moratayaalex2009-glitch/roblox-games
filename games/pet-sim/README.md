@@ -47,7 +47,8 @@ and then `luau-lsp analyze`.
    loses 1 HP every 0.5 s, and coins pop on the HUD. When it breaks you
    switch to the nearest crate on your own.
 3. **Shop**: buy a Meadow Egg (100). Check the shake → pop → card reveal. x3
-   needs 300. The Lucky meter bars move only on LUCKY (premium) eggs.
+   needs 300. Each LUCKY (premium) egg has its own Lucky meter on its card;
+   hatching one egg never fills another egg's meter.
 4. **Pets**: Equip/Unequip, Equip Best, Delete (tap twice). Fuse needs 5 of the
    same pet and tier.
 5. **Worlds**: Candy Canyon needs 25K coins *and* 150 team power.
@@ -57,6 +58,7 @@ and then `luau-lsp analyze`.
    don't own, or targeting a crate in another world or far away should all be
    refused. None of them should throw errors on the server.
 
-**Testing shortcut (Studio only):** add a number attribute `DevStartCoins`
-to Workspace, for example 200000000. When you join, your coins are raised to
-that amount. Live servers ignore it.
+**Testing shortcut:** add a number attribute `DevStartCoins` to Workspace,
+for example 200000000. When you join, your coins are raised to that amount.
+This only works with the in-memory store (an unpublished Studio place), so it
+never touches real saved data.
