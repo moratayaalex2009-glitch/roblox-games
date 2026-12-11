@@ -1,0 +1,81 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T12:00:00Z"
+ },
+ "title": "Roblox Game UI Style Explorer",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Candy Pop"
+  },
+  "Neon.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Neon Arcade"
+  },
+  "Wood.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Adventure Wood and Gold"
+  },
+  "Worlds.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 960,
+   "h": 540,
+   "title": "World Map"
+  },
+  "Pets.dc.html": {
+   "x": 1040,
+   "y": 1000,
+   "w": 1260,
+   "h": 1300,
+   "title": "Pet Index"
+  },
+  "Progression.dc.html": {
+   "x": 2380,
+   "y": 1000,
+   "w": 1160,
+   "h": 980,
+   "title": "Grind Plan"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Neon.dc.html",
+  "Wood.dc.html",
+  "Worlds.dc.html",
+  "Pets.dc.html",
+  "Progression.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "Three Roblox UI looks, same egg shop",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "t2": {
+   "x": 0,
+   "y": 740,
+   "text": "Worlds, pets and the grind",
+   "kind": "title1",
+   "maxW": 3540
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,50 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T22:40:00Z"
+ },
+ "title": "Anime Fighters Game Design",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Summon Banner"
+  },
+  "Battle.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Boss Battle"
+  },
+  "Fighters.dc.html": {
+   "x": 0,
+   "y": 883,
+   "w": 1260,
+   "h": 1300,
+   "title": "Fighter Index"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Battle.dc.html",
+  "Fighters.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "Anime Fighters: summon, battle, collect",
+   "kind": "title1",
+   "maxW": 2000
+  }
+ },
+ "designSystems": []
+}
